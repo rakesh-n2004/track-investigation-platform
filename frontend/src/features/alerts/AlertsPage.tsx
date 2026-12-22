@@ -1,17 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CheckCircle2,
-  Clock,
-  ShieldAlert,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Clock, ShieldAlert, XCircle } from 'lucide-react';
 import { useApp } from '../../app/AppContext';
 import {
   Badge,
   Button,
   EmptyState,
-  NoticeBanner,
   PageHeader,
   Panel,
   formatDateTime,
@@ -54,80 +48,52 @@ export const AlertsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Alert Management"
-        subtitle="Triage AI-generated candidate alerts. Identity is never confirmed automatically."
+        title="Alerts"
+        subtitle="Triage and review generated match alerts."
         actions={
           <Link to="/ai-matching">
-            <Button variant="secondary" size="sm">
-              Open Matching Breakdown
-            </Button>
+            <Button variant="secondary" size="sm">Match Review</Button>
           </Link>
         }
       />
 
-      <NoticeBanner
-        tone="info"
-        title="Human Verification Protocol"
-        description="Accepting an alert advances it for further field investigation — it does not constitute automated identity confirmation."
-        className="mb-4"
-      />
-
-      {/* Filter Bar */}
       <Panel className="mb-4" bodyClassName="p-3">
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-600 font-medium">Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 px-2.5 rounded border border-slate-300 bg-white"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="unreviewed">Unreviewed</option>
-              <option value="pending">Pending</option>
-              <option value="accepted">Accepted</option>
-              <option value="escalated">Escalated</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-600 font-medium">Priority:</span>
-            <select
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              className="h-8 px-2.5 rounded border border-slate-300 bg-white"
-            >
-              <option value="ALL">All Priorities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 px-2.5 rounded border border-slate-300 bg-white">
+            <option value="ALL">All Statuses</option>
+            <option value="unreviewed">Unreviewed</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="escalated">Escalated</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="h-8 px-2.5 rounded border border-slate-300 bg-white">
+            <option value="ALL">All Priorities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
           <span className="ml-auto font-mono text-[11px] text-slate-500">
-            Showing {filtered.length} of {alerts.length} alerts
+            {filtered.length} / {alerts.length}
           </span>
         </div>
       </Panel>
 
       {filtered.length === 0 ? (
-        <EmptyState
-          title="No alerts match the current filters"
-          description="Change the status, priority, or active case filter to view other alerts."
-        />
+        <EmptyState title="No alerts" description="Alerts appear here when camera or video matching finds a candidate." />
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          {/* Alert Queue Table */}
-          <Panel title="Alert Queue" bodyClassName="p-0" className="xl:col-span-2">
+          <Panel bodyClassName="p-0" className="xl:col-span-2">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Alert ID</th>
-                    <th className="px-4 py-2.5 font-medium">Case / Candidate</th>
-                    <th className="px-4 py-2.5 font-medium">Camera & Location</th>
-                    <th className="px-4 py-2.5 font-medium">Timestamp</th>
-                    <th className="px-4 py-2.5 font-medium">Similarity</th>
+                    <th className="px-4 py-2.5 font-medium">Case</th>
+                    <th className="px-4 py-2.5 font-medium">Location</th>
+                    <th className="px-4 py-2.5 font-medium">Time</th>
+                    <th className="px-4 py-2.5 font-medium">Sim.</th>
                     <th className="px-4 py-2.5 font-medium">Priority</th>
                     <th className="px-4 py-2.5 font-medium">Status</th>
                   </tr>
@@ -137,9 +103,7 @@ export const AlertsPage: React.FC = () => {
                     <tr
                       key={a.id}
                       onClick={() => setSelectedId(a.id)}
-                      className={`cursor-pointer hover:bg-slate-50 ${
-                        selected?.id === a.id ? 'bg-blue-50/60' : ''
-                      }`}
+                      className={`cursor-pointer hover:bg-slate-50 ${selected?.id === a.id ? 'bg-blue-50/50' : ''}`}
                     >
                       <td className="px-4 py-2.5 font-mono font-semibold text-slate-900">{a.alertCode}</td>
                       <td className="px-4 py-2.5 font-mono text-slate-700">
@@ -150,16 +114,10 @@ export const AlertsPage: React.FC = () => {
                         <div className="font-mono text-[11px] text-slate-500">{a.cameraCode}</div>
                         <div>{a.location}</div>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">
-                        {formatDateTime(a.observedAt)}
-                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">{formatDateTime(a.observedAt)}</td>
                       <td className="px-4 py-2.5 font-mono font-medium text-slate-900">{a.similarityScore}%</td>
-                      <td className="px-4 py-2.5">
-                        <Badge tone={priorityTone(a.priority)}>{a.priority.toUpperCase()}</Badge>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <Badge tone={statusTone(a.status)}>{a.status}</Badge>
-                      </td>
+                      <td className="px-4 py-2.5"><Badge tone={priorityTone(a.priority)}>{a.priority}</Badge></td>
+                      <td className="px-4 py-2.5"><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
@@ -167,17 +125,16 @@ export const AlertsPage: React.FC = () => {
             </div>
           </Panel>
 
-          {/* Review Action Panel */}
           {selected && (
             <Panel
-              title={`Review ${selected.alertCode}`}
+              title={selected.alertCode}
               subtitle={`${selected.caseCode} • ${selected.candidateCode}`}
-              right={<Badge tone={statusTone(selected.status)}>{selected.status.toUpperCase()}</Badge>}
+              right={<Badge tone={statusTone(selected.status)}>{selected.status}</Badge>}
             >
               <dl className="space-y-2 text-xs mb-4">
                 <div className="flex justify-between">
                   <dt className="text-slate-500">Priority</dt>
-                  <dd><Badge tone={priorityTone(selected.priority)}>{selected.priority.toUpperCase()}</Badge></dd>
+                  <dd><Badge tone={priorityTone(selected.priority)}>{selected.priority}</Badge></dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-slate-500">Camera</dt>
@@ -192,39 +149,34 @@ export const AlertsPage: React.FC = () => {
                   <dd className="font-mono text-slate-800">{formatDateTime(selected.observedAt)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Similarity Score*</dt>
+                  <dt className="text-slate-500">Similarity</dt>
                   <dd className="font-mono font-semibold text-slate-900">{selected.similarityScore}%</dd>
                 </div>
-                {selected.reviewedBy && (
+                {selected.reviewerNotes && (
                   <div className="pt-2 border-t border-slate-100">
-                    <dt className="text-slate-500 mb-0.5">Last Reviewed</dt>
-                    <dd className="text-[11px] font-mono text-slate-700">
-                      {selected.reviewedBy} • {formatDateTime(selected.reviewedAt)}
+                    <dt className="text-slate-500 mb-0.5">Last Note</dt>
+                    <dd className="p-2 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+                      {selected.reviewerNotes}
                     </dd>
-                    {selected.reviewerNotes && (
-                      <dd className="mt-1 p-2 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
-                        {selected.reviewerNotes}
-                      </dd>
-                    )}
                   </div>
                 )}
               </dl>
 
-              <label className="block text-xs font-medium text-slate-700 mb-1">Review Notes</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
               <textarea
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Enter justification or follow-up action..."
+                placeholder="Optional review notes..."
                 className="w-full p-2.5 rounded border border-slate-300 text-xs mb-3 focus:outline-none focus:border-[#2563EB]"
               />
 
               <div className="grid grid-cols-1 gap-2">
                 <Button variant="primary" size="sm" onClick={() => handleDecision('accepted')}>
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Accept for Investigation
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Accept
                 </Button>
                 <Button variant="danger" size="sm" onClick={() => handleDecision('escalated')}>
-                  <ShieldAlert className="w-3.5 h-3.5" /> Escalate Alert
+                  <ShieldAlert className="w-3.5 h-3.5" /> Escalate
                 </Button>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="secondary" size="sm" onClick={() => handleDecision('pending')}>
