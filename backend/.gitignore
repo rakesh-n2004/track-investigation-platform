@@ -1,0 +1,27 @@
+# Secrets & environment config
+.env
+backend/.env
+*.env.local
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local evidence & media storage
+storage/originals/*
+storage/derived/*
+storage/reports/*
+!storage/**/.gitkeep
+
+# Large CV model binaries (downloaded during setup)
+backend/models_cv/*.onnx
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

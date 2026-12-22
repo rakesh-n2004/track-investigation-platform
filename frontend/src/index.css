@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Shell — Dark Navy / Charcoal */
+  --color-shell-bg: #0b1220;
+  --color-shell-surface: #111827;
+  --color-shell-hover: #1a2438;
+  --color-shell-border: #1e293b;
+  --color-shell-muted: #94a3b8;
+
+  /* Workspace — Clean White & Light Grey */
+  --color-workspace: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748b;
+
+  /* Accents & Semantic Status */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-critical: #dc2626;
+  --color-critical-soft: #fef2f2;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-verified: #059669;
+  --color-verified-soft: #ecfdf5;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-ink);
+    background-color: var(--color-workspace);
+  }
+
+  /* Tabular numbers for IDs, scores, and timestamps */
+  .font-mono,
+  table td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle enterprise scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Dark sidebar scrollbar */
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* Keep Leaflet controls below modals/dropdowns */
+.leaflet-container {
+  z-index: 1;
+  font-family: var(--font-sans);
+}
